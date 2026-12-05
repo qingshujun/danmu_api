@@ -3,37 +3,61 @@ export const previewJsContent = /* javascript */ `
 const previewCategoryOrder = ['api', 'source', 'match', 'danmu', 'cache', 'system'];
 
 const previewCategoryMeta = {
-    api: { label: '🔗 API 配置', description: '访问凭证与请求控制' },
-    source: { label: '📜 源配置', description: '弹幕源、VOD 服务与平台凭证' },
-    match: { label: '🔍 匹配配置', description: '标题处理、匹配策略与 AI 服务' },
-    danmu: { label: '🔣 弹幕配置', description: '过滤、转换、输出与时间调整' },
-    cache: { label: '💾 缓存配置', description: '缓存时效、容量与 Redis 服务' },
-    system: { label: '⚙️ 系统配置', description: '界面、网络、部署与安全设置' }
+    api: { icon: 'link', label: 'API 配置', description: '访问凭证与请求控制' },
+    source: { icon: 'layers', label: '源配置', description: '弹幕源、VOD 服务与平台凭证' },
+    match: { icon: 'search', label: '匹配配置', description: '标题处理、匹配策略与 AI 服务' },
+    danmu: { icon: 'comment', label: '弹幕配置', description: '过滤、转换、输出与时间调整' },
+    cache: { icon: 'database', label: '缓存配置', description: '缓存时效、容量与 Redis 服务' },
+    system: { icon: 'settings', label: '系统配置', description: '界面、网络、部署与安全设置' }
 };
+
+// 分类按钮（图标 + 名称 + 计数）：配置预览与环境变量配置两个导航共用
+function renderCategoryNavButton(category, count, isActive, onClickExpr) {
+    return \`
+        <button
+            type="button"
+            class="preview-category-btn\${isActive ? ' active' : ''}"
+            onclick="\${onClickExpr}"
+            aria-pressed="\${isActive}"
+        >
+            <span class="ui-icon-label">\${uiIcon(previewCategoryMeta[category].icon)}\${previewCategoryMeta[category].label}</span>
+            <span class="preview-category-count">\${count}</span>
+        </button>
+    \`;
+}
+
+// 分类分组标题（图标 + 名称）：搜索结果分组标题共用
+function renderCategoryHeading(category) {
+    return \`<h3 class="ui-icon-label">\${uiIcon(previewCategoryMeta[category].icon)} \${previewCategoryMeta[category].label}</h3>\`;
+}
 
 const previewGroupDefinitions = {
     api: [
-        { name: '访问认证', keys: ['TOKEN', 'ADMIN_TOKEN', 'FAVORITE_REQUIRE_ADMIN'] },
+        { name: '访问认证', keys: ['TOKEN', 'ADMIN_TOKEN', 'FAVORITE_REQUIRE_ADMIN', 'LOCAL_DANMU_NOT_REQUIRE_ADMIN'] },
         { name: '请求控制', keys: ['RATE_LIMIT_MAX_REQUESTS'] }
     ],
     source: [
         { name: '源选择与合并', keys: ['SOURCE_ORDER', 'MERGE_SOURCE_PAIRS', 'CUSTOM_MERGE_RULES'] },
         { name: '第三方与 VOD 服务', keys: ['OTHER_SERVER', 'CUSTOM_SOURCE_API_URL', 'VOD_SERVERS', 'VOD_RETURN_MODE', 'VOD_REQUEST_TIMEOUT'] },
-        { name: '平台凭证与并发', keys: ['BILIBILI_COOKIE', 'DOUBAN_COOKIE', 'YOUKU_CONCURRENCY'] }
+        { name: '平台凭证与并发', keys: ['BILIBILI_COOKIE', 'DOUBAN_COOKIE', 'YOUKU_CONCURRENCY', 'TENCENT_CONCURRENCY', 'IQIYI_CONCURRENCY'] },
+        { name: 'NipaPlay 中转弹弹play服务端', keys: ['DANDANPLAY_ACCOUNT', 'DANDANPLAY_PASSWORD'] }
     ],
     match: [
-        { name: '匹配策略', keys: ['PLATFORM_ORDER', 'STRICT_TITLE_MATCH', 'ENABLE_ANIME_EPISODE_FILTER'] },
-        { name: '标题处理', keys: ['ANIME_TITLE_FILTER', 'EPISODE_TITLE_FILTER', 'TITLE_TO_CHINESE', 'ANIME_TITLE_SIMPLIFIED', 'TITLE_MAPPING_TABLE', 'AUTO_MATCH_MAPPING_TABLE', 'TITLE_NOISE_FILTER'] },
+        { name: '匹配策略', keys: ['PLATFORM_ORDER', 'TITLE_PLATFORM_MAP'] },
+        { name: '剧名清洗与映射', keys: ['TITLE_NOISE_FILTER', 'ANIME_TITLE_SIMPLIFIED', 'TITLE_TO_CHINESE', 'TITLE_MAPPING_TABLE', 'TITLE_MAPPING_TABLE_URL', 'AUTO_MATCH_MAPPING_TABLE', 'AUTO_MATCH_MAPPING_TABLE_URL'] },
+        { name: '结果过滤', keys: ['ANIME_TITLE_FILTER', 'EPISODE_TITLE_FILTER', 'ENABLE_ANIME_EPISODE_FILTER'] },
+        { name: '匹配严格度', keys: ['STRICT_TITLE_MATCH'] },
         { name: 'AI 匹配', keys: ['AI_BASE_URL', 'AI_MODEL', 'AI_API_KEY', 'AI_MATCH_PROMPT'] },
         { name: '动画元数据', keys: ['USE_BANGUMI_DATA'] }
     ],
     danmu: [
         { name: '过滤与数量', keys: ['BLOCKED_WORDS', 'GROUP_MINUTE', 'DANMU_LIMIT'] },
         { name: '显示与转换', keys: ['DANMU_SIMPLIFIED_TRADITIONAL', 'CONVERT_TOP_BOTTOM_TO_SCROLL', 'CONVERT_COLOR', 'COLOR_POOL', 'GRADIENT_CHANCE', 'GRADIENT_COLORS', 'LIKE_SWITCH'] },
-        { name: '输出与推送', keys: ['DANMU_OUTPUT_FORMAT', 'DANMU_PUSH_URL'] },
-        { name: '时间与来源适配', keys: ['DANMU_OFFSET', 'HONGGUO_MERGE_ALL_EPISODES'] }
+        { name: '时间与来源适配', keys: ['DANMU_OFFSET', 'HONGGUO_MERGE_ALL_EPISODES'] },
+        { name: '输出与推送', keys: ['DANMU_OUTPUT_FORMAT', 'DANMU_PUSH_URL'] }
     ],
     cache: [
+        { name: '文件缓存', keys: ['LOCAL_CACHE_ENABLED'] },
         { name: '缓存时效', keys: ['SEARCH_CACHE_MINUTES', 'COMMENT_CACHE_MINUTES', 'COMMENT_CACHE_MIN_COUNT', 'BANGUMI_DATA_CACHE_DAYS'] },
         { name: '容量与历史', keys: ['REMEMBER_LAST_SELECT', 'MAX_LAST_SELECT_MAP', 'MAX_ANIMES'] },
         { name: 'Redis 服务', keys: ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'LOCAL_REDIS_URL'] }
@@ -59,7 +83,12 @@ function renderPreview() {
     const proxyConfigContainer = document.getElementById('proxy-config-container');
 
     if (preview) {
-        preview.innerHTML = '<p class="text-gray">正在加载配置...</p>';
+        preview.innerHTML = '<p class="text-gray">正在加载配置...</p>'
+            + '<div class="skeleton-stack">'
+            + '<span class="skeleton-line"></span>'
+            + '<span class="skeleton-line"></span>'
+            + '<span class="skeleton-line"></span>'
+            + '</div>';
     }
 
     fetch(buildApiUrl('/api/config'))
@@ -123,32 +152,14 @@ function renderPreviewNavigation() {
             aria-pressed="\${inOverview}"
             \${inOverview ? '' : 'title="返回总览"'}
         >
-            <span>🗂\uFE0E 总览</span>
+            <span class="ui-icon-label">\${uiIcon('layout-grid')}总览</span>
             <span class="preview-category-count">\${totalCount}</span>
         </button>
     \`;
 
-    const categories = [
-        ...previewCategoryOrder.map(category => ({
-            key: category,
-            label: previewCategoryMeta[category].label,
-            count: (previewState.categorizedVars[category] || []).length
-        }))
-    ];
-
-    navigation.innerHTML = overviewBtn + categories.map(category => {
-        const isActive = !previewState.query && previewState.activeCategory === category.key;
-        return \`
-            <button
-                type="button"
-                class="preview-category-btn\${isActive ? ' active' : ''}"
-                onclick="selectPreviewCategory('\${category.key}')"
-                aria-pressed="\${isActive}"
-            >
-                <span>\${category.label}</span>
-                <span class="preview-category-count">\${category.count}</span>
-            </button>
-        \`;
+    navigation.innerHTML = overviewBtn + previewCategoryOrder.map(category => {
+        const isActive = !previewState.query && previewState.activeCategory === category;
+        return renderCategoryNavButton(category, (previewState.categorizedVars[category] || []).length, isActive, "selectPreviewCategory('" + category + "')");
     }).join('');
 }
 
@@ -182,11 +193,11 @@ function renderPreviewOverview() {
         const count = (previewState.categorizedVars[category] || []).length;
         return \`
             <button type="button" class="preview-summary" onclick="selectPreviewCategory('\${category}')">
-                <span class="preview-summary-title">\${meta.label}</span>
+                <span class="preview-summary-title ui-icon-label">\${uiIcon(meta.icon)}\${meta.label}</span>
                 <span class="preview-summary-description">\${meta.description}</span>
                 <span class="preview-summary-side">
                     <span class="preview-summary-count">\${count}</span>
-                    <span class="preview-summary-arrow" aria-hidden="true">&rsaquo;</span>
+                    <span class="preview-summary-arrow" aria-hidden="true">\${uiIcon('chevron-right')}</span>
                 </span>
             </button>
         \`;
@@ -248,7 +259,7 @@ function renderPreviewSearchResults(query) {
         html += \`
             <section class="preview-group preview-search-group">
                 <div class="preview-group-heading">
-                    <h3>\${previewCategoryMeta[category].label}</h3>
+                    \${renderCategoryHeading(category)}
                     <span>\${matches.length} 项</span>
                 </div>
                 <div class="preview-list">
@@ -277,7 +288,7 @@ function renderPreviewItem(item, category, index) {
                     <code class="preview-value\${isLong ? ' is-collapsed' : ''}" id="\${valueId}">\${escapeHtml(value)}</code>
                     <div class="preview-value-actions">
                         \${isLong ? \`<button type="button" class="preview-action-btn preview-expand-btn" onclick="togglePreviewValue(this)" aria-controls="\${valueId}" aria-expanded="false">展开</button>\` : ''}
-                        <button type="button" class="preview-action-btn preview-copy-btn" onclick="copyPreviewValue('\${category}', \${index}, this)" title="复制配置值" aria-label="复制 \${escapeHtml(item.key)} 的值"><span aria-hidden="true">⧉</span></button>
+                        <button type="button" class="preview-action-btn preview-copy-btn" onclick="copyPreviewValue('\${category}', \${index}, this)" title="复制配置值" aria-label="复制 \${escapeHtml(item.key)} 的值">\${uiIcon('copy')}</button>
                     </div>
                 </div>
             </div>
@@ -348,9 +359,10 @@ function clearPreviewSearch(shouldRender = true) {
     }
 }
 
+// 折叠取值供配置预览与接口详情共用：按 aria-controls 定位目标，避免依赖具体容器结构
 function togglePreviewValue(button) {
-    const item = button.closest('.preview-item');
-    const value = item ? item.querySelector('.preview-value') : null;
+    const id = button.getAttribute('aria-controls');
+    const value = id ? document.getElementById(id) : null;
     if (!value) return;
 
     const willExpand = value.classList.contains('is-collapsed');
@@ -381,7 +393,7 @@ async function copyPreviewValue(category, index, button) {
         }
 
         const originalContent = button.innerHTML;
-        button.textContent = '✓';
+        button.innerHTML = uiIcon('check');
         button.classList.add('is-copied');
         button.setAttribute('title', '已复制');
         setTimeout(() => {
